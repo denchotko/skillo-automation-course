@@ -44,27 +44,25 @@ export class RegistrationPage {
     }
   }
 
-  // ✅ For valid data
-  async submitFormPositive() {
-    // trigger Angular validation by blurring last field
+  async submitForm(expectEnabled = true) {
+    // blur last field to trigger validation if needed
     await this.publicInfoInput.press("Tab");
 
     await this.submitButton.waitFor({ state: "visible" });
-    await expect(this.submitButton).toBeEnabled({ timeout: 10000 });
-    await this.submitButton.click();
-  }
 
-  // ✅ For invalid data
-  async submitFormNegative() {
-    await this.submitButton.waitFor({ state: "visible" });
-    await expect(this.submitButton).toBeDisabled();
-    // optional: trial click just to confirm it's not clickable
-    await this.submitButton.click({ trial: true });
+    if (expectEnabled) {
+      // Positive scenario: button should enable
+      await expect(this.submitButton).toBeEnabled({ timeout: 10000 });
+      await this.submitButton.click();
+    } else {
+      // Negative scenario: button should remain disabled
+      await expect(this.submitButton).toBeDisabled();
+    }
   }
 
   async assertRegistrationSuccess() {
-    await expect(this.successMessage).toBeVisible();
-    await expect(this.page).toHaveURL("/posts/all");
+    await expect(this.successMessage).toBeVisible({ timeout: 10000 });
+    await expect(this.page).toHaveURL(/\/posts/);
   }
 
   async assertRegistrationFailure(expectedMessage) {

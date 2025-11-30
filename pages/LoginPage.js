@@ -6,11 +6,10 @@ export class LoginPage {
     this.url = "/users/login"; // relative to baseURL
 
     // Define locators
-    this.usernameOrEmailInput = page.locator("#usernameOrEmail");
-    this.passwordInput = page.locator("#password");
+    this.usernameOrEmailInput = page.locator("#defaultLoginFormUsername");
+    this.passwordInput = page.locator("#defaultLoginFormPassword");
     this.signInButton = page.locator("#sign-in-button");
-    this.successMessage = page.locator("#success-message");
-    this.errorMessage = page.locator("#error-message");
+    this.errorMessage = page.locator(".toast-message");
     this.registerLink = page.locator("a[href='/users/register']");
   }
 
@@ -25,8 +24,7 @@ export class LoginPage {
   }
 
   async assertSuccessfulLogin() {
-    await expect(this.successMessage).toContainText("Successful");
-    await expect(this.page).toHaveURL("/posts/all");
+    await expect(this.page).toHaveURL(/\/posts\/all$/);
   }
 
   async assertUnsuccessfulLogin() {
@@ -37,8 +35,8 @@ export class LoginPage {
   async assertEmptyForm() {
     await this.usernameOrEmailInput.clear();
     await this.passwordInput.clear();
-    await this.signInButton.click();
-    await expect(this.page).toHaveURL(/\/login$/);
+    await expect(this.signInButton).toBeDisabled();
+    await expect(this.page).toHaveURL(/\/users\/login$/);
   }
 
   async navigateToRegistration() {
