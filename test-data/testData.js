@@ -1,14 +1,30 @@
-export const validUser = {
-  username: "user1",
-  email: "user1@example.com",
-  password: "ValidPassword123!",
+// test-data/testData.js
+
+export function shortUniqueUser() {
+  const suffix = Math.floor(Math.random() * 10000); // up to 4 digits
+  return {
+    username: `user${suffix}`, // e.g. "user1234"
+    email: `user${suffix}@example.com`,
+    password: "ValidPassword123!",
+    birthDate: "1990-01-01",
+    publicInfo: "Hello world",
+  };
+}
+
+// ✅ Fixed seeded account for login tests
+export const loginUser = {
+  username: "denim",
+  email: "deniM@example.com",
+  password: "Pass12345",
   birthDate: "1981-01-01",
+  publicInfo: "Seeded account",
 };
 
+// 🔴 Invalid users
 export const invalidUsers = [
   {
     name: "missing email",
-    username: "user2",
+    username: "user1",
     email: "",
     password: "ValidPassword123!",
     birthDate: "1990-01-01",
@@ -16,7 +32,7 @@ export const invalidUsers = [
   },
   {
     name: "weak password",
-    username: "user3",
+    username: "user2",
     email: "user2@example.com",
     password: "123",
     birthDate: "1990-01-01",
@@ -24,7 +40,7 @@ export const invalidUsers = [
   },
   {
     name: "missing birthdate",
-    username: "user4",
+    username: "user3",
     email: "user3@example.com",
     password: "ValidPassword123!",
     birthDate: "",
@@ -32,10 +48,10 @@ export const invalidUsers = [
   },
   {
     name: "passwords do not match",
-    username: "user5",
+    username: "user4",
     email: "user4@example.com",
     password: "ValidPassword123!",
-    confirmPassword: "DifferentPassword456!", // 👈 mismatch
+    confirmPassword: "DifferentPassword456!",
     birthDate: "1990-01-01",
     expectedMessage: "Passwords do not match",
   },
