@@ -12,10 +12,9 @@ test.describe("New Post creation with profile verification", () => {
   test.beforeEach(async ({ loggedInPage, user }) => {
     newPostPage = new NewPostPage(loggedInPage);
     profilePage = new ProfilePage(loggedInPage);
-    author = user.id; //numeric id
-    username = user.username; //visible username
+    author = user.id;
+    username = user.username;
 
-    // Ensure profile starts clean
     await profilePage.open(author);
     await profilePage.deleteAllPosts();
     await expect(profilePage.postCards).toHaveCount(0);
@@ -28,7 +27,10 @@ test.describe("New Post creation with profile verification", () => {
       await newPostPage.createPost(c.file, c.caption, c.visibility);
 
       await profilePage.open(author);
-      await profilePage.assertPostCardVisible(); // checks at least one card exists
+      // Just check that at least one card exists
+      await expect(profilePage.postCards.first()).toBeVisible({
+        timeout: 10000,
+      });
     });
 
     // Case B: Verify post modal shows full content + visibility
@@ -37,14 +39,13 @@ test.describe("New Post creation with profile verification", () => {
       await newPostPage.createPost(c.file, c.caption, c.visibility);
 
       await profilePage.open(author);
-      await profilePage.openPostModalLatest();
+      await profilePage.openPostModalLatest(c.caption);
       await profilePage.assertFullPostContent(
         username,
         c.caption,
         c.expectedFile
       );
 
-      // Close modal before interacting with filters
       await profilePage.closeModal();
       await profilePage.assertPostVisibility(c.caption, c.expectedVisibility);
     });
