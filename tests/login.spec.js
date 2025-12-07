@@ -1,12 +1,8 @@
-import { test } from "@playwright/test";
+import { test, expect } from "./fixtures/authenticate.js";
 import { LoginPage } from "../pages/LoginPage.js";
-import { loginUser } from "../test-data/testData.js";
 
-test("Successful login with valid credentials", async ({ page }) => {
-  const loginPage = new LoginPage(page);
-  await loginPage.open();
-  await loginPage.login(loginUser.username, loginUser.password);
-  await loginPage.assertSuccessfulLogin();
+test("Successful login with valid credentials", async ({ loggedInPage }) => {
+  await expect(loggedInPage).toHaveURL("/posts/all");
 });
 
 test("Unsuccessful login with invalid credentials", async ({ page }) => {

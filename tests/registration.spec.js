@@ -1,18 +1,13 @@
-import { test, expect } from "@playwright/test";
-import { LoginPage } from "../pages/LoginPage.js";
+import { test, expect } from "./fixtures/authenticate.js";
 import { RegistrationPage } from "../pages/RegistrationPage.js";
 import { shortUniqueUser, invalidUsers } from "../test-data/testData.js";
 
 test.describe("Registration UI flow", () => {
-  let loginPage;
   let registrationPage;
 
-  test.beforeEach(async ({ page }) => {
-    loginPage = new LoginPage(page);
-    registrationPage = new RegistrationPage(page);
-
-    await loginPage.open();
-    await loginPage.navigateToRegistration();
+  test.beforeEach(async ({ loggedInPage }) => {
+    registrationPage = new RegistrationPage(loggedInPage);
+    await registrationPage.open();
   });
 
   // 🟢 Positive test (use a dynamically generated valid user)
@@ -51,3 +46,4 @@ test.describe("Registration UI flow", () => {
     }
   });
 });
+
