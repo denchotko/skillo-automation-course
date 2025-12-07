@@ -23,6 +23,11 @@ export class RegistrationPage {
     });
   }
 
+  // Add this method so your spec can call registrationPage.open()
+  async open() {
+    await this.page.goto(this.url); // baseURL from config will be prepended
+  }
+
   async fillRegistrationForm(
     userName,
     email,

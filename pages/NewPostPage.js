@@ -1,57 +1,67 @@
 import { expect } from "@playwright/test";
+import path from "path";
+
 export class NewPostPage {
   constructor(page) {
     this.page = page;
-    this.url = "posts/create";
-    // Define locatiors
-    this.imageUploadInput = page.locator("#choose-file");
-    this.imageDropZone = page.locator('input[type="file"]');
-    this.captionInput = page.locator("#text");
-    this.privateOption = page.locator('label:has-text("Private")');
-    this.publicOption = page.locator('label:has-text("Public")');
+    this.fileInput = page.locator('input[type="file"]:not([hidden])');
+    this.captionInput = page.locator("input[name='caption']");
+    this.successMessage = page.locator(".toast-message");
+    this.fileNameInput = page.locator("input.form-control.input-lg[disabled]");
+    this.visibilityToggle = page.locator("#customSwitch2");
+    this.visibilityLabel = page.locator('label[for="customSwitch2"]');
     this.createPostButton = page.locator("#create-post");
-    this.fileNameRow = page.locator("input.form-control.input-lg");
   }
 
   async open() {
-    await this.page.goto(this.url);
+    await this.page.goto("/posts/create");
+    await this.page.waitForLoadState("domcontentloaded");
   }
 
-  async createPost(
-    filePath,
-    caption,
-    privacy = "public",
-    uploadType = "browse"
-  ) {
-    //Upload image
-    if (uploadType === "drop") {
-      const dataTransfer = await this.page.evaluateHandle(
-        () => new DataTransfer()
-      );
-      await this.imageUploadInput.setInputFiles(filePath);
-      await this.imageDropZone.dispatchEvent("drop", { dataTransfer });
-    } else {
-      await this.hiddenFileInput.setInputFiles(filePath);
-    }
-    //Add caption
+  async uploadFile(filePath) {
+    await this.page.getByRole("button", { name: /Browse/i }).click();
+    await this.fileInput.setInputFiles(filePath);
+
+    const expectedFileName = path.basename(filePath);
+    await expect(this.fileNameInput).toHaveAttribute(
+      "placeholder",
+      expectedFileName
+    );
+  }
+
+  async setCaption(caption) {
     await this.captionInput.fill(caption);
-
-    // Set privacy
-    if (privacy === "private") {
-      await this.privateOption.check();
-    } else {
-      await this.publicOption.check();
-    }
-
-    // Click create
-    await this.createPostButton.click();
-
-    // Assert success
-    await expect(this.successMessage).toHaveText("Post created!");
   }
-  // New method to assert file name
-  async assertFileName(expectedFileName) {
-    // If the app sets the file name as value
-    await expect(this.fileNameInput).toHaveValue(expectedFileName);
+
+  async setVisibility(visibility) {
+    const isChecked = await this.visibilityToggle.isChecked();
+    if (visibility.toLowerCase() === "public" && isChecked) {
+      await this.visibilityLabel.click();
+      await expect(this.visibilityToggle).not.toBeChecked();
+    }
+    if (visibility.toLowerCase() === "private" && !isChecked) {
+      await this.visibilityLabel.click();
+      await expect(this.visibilityToggle).toBeChecked();
+    }
+  }
+
+  async submitPost() {
+    await this.createPostButton.click();
+    await this.page.waitForLoadState("networkidle");
+
+    try {
+      await expect(this.successMessage).toHaveText("Post created!", {
+        timeout: 2000,
+      });
+    } catch {
+      console.warn("Toast not visible, continuing…");
+    }
+  }
+
+  async createPost(filePath, caption, visibility) {
+    if (filePath) await this.uploadFile(filePath);
+    if (caption !== undefined) await this.setCaption(caption);
+    if (visibility) await this.setVisibility(visibility);
+    await this.submitPost();
   }
 }

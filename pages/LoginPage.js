@@ -11,8 +11,11 @@ export class LoginPage {
     this.signInButton = page.locator("#sign-in-button");
     this.errorMessage = page.locator(".toast-message");
     this.registerLink = page.locator("a[href='/users/register']");
-  }
 
+        // Logout arrow icon (target the <i> element or its parent <a>)
+    this.logoutButton = page.locator("li.nav-item a.nav-link i.fas.fa-sign-out-alt");
+  }
+  
   async open() {
     await this.page.goto(this.url);
   }
@@ -42,5 +45,11 @@ export class LoginPage {
   async navigateToRegistration() {
     await this.registerLink.click();
     await expect(this.page).toHaveURL(/\/users\/register$/);
+  }
+    async logout() {
+    await this.logoutButton.click();
+    // Assert redirected back to login page
+    await expect(this.page).toHaveURL(/\/users\/login$/);
+    await expect(this.usernameOrEmailInput).toBeVisible();
   }
 }

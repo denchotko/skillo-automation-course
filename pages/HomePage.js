@@ -2,7 +2,7 @@ export class HomePage {
   constructor(page) {
     this.page = page;
     this.url = "/posts/all";
-    this.postTitles = ".post-tile";
+    this.postTitles = ".post-title";
   }
 
   async navigate() {
